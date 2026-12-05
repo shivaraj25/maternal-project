@@ -11,7 +11,8 @@ import {
   FaChartBar,
   FaMapMarkedAlt,
   FaTint,
-  FaFileAlt
+  FaFileAlt,
+  FaTasks
 } from 'react-icons/fa';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -29,7 +30,8 @@ const Sidebar = ({ isOpen, onClose }) => {
     { path: '/analytics', label: t('researchAnalytics'), icon: <FaChartBar size={18} /> },
     { path: '/map', label: t('districtMap'), icon: <FaMapMarkedAlt size={18} /> },
     { path: '/blood-bank', label: t('bloodBank'), icon: <FaTint size={18} /> },
-    { path: '/reports', label: t('reports'), icon: <FaFileAlt size={18} /> }
+    { path: '/reports', label: t('reports'), icon: <FaFileAlt size={18} /> },
+    { path: '/operations', label: 'Operations & Data Tools', icon: <FaTasks size={18} /> }
   ];
 
   return (

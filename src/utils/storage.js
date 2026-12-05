@@ -8,7 +8,14 @@ export const STORAGE_KEYS = {
   SURVEYS: 'mrms_surveys',
   BLOOD_BANK: 'mrms_blood_bank',
   BLOOD_REQUESTS: 'mrms_blood_requests',
-  SETTINGS: 'mrms_settings'
+  SETTINGS: 'mrms_settings',
+  OPERATIONS: 'mrms_operations',
+  AUDIT: 'mrms_audit'
+};
+
+export const logAudit = (action, details = '') => {
+  const entries = getFromStorage(STORAGE_KEYS.AUDIT) || [];
+  saveToStorage(STORAGE_KEYS.AUDIT, [{ id: generateId(), action, details, at: new Date().toISOString() }, ...entries].slice(0, 500));
 };
 
 export const getFromStorage = (key) => {

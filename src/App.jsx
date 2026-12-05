@@ -16,6 +16,7 @@ import Analytics from './components/Analytics';
 import DistrictMap from './components/DistrictMap';
 import BloodBank from './components/BloodBank';
 import Reports from './components/Reports';
+import Operations from './components/Operations';
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 992);
@@ -61,6 +62,7 @@ function App() {
                 <Route path="/map" element={<DistrictMap />} />
                 <Route path="/blood-bank" element={<BloodBank />} />
                 <Route path="/reports" element={<Reports />} />
+                <Route path="/operations" element={<Operations />} />
               </Routes>
             </div>
           </main>

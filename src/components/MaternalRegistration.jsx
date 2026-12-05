@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FaUserPlus, FaEdit, FaTrash, FaDownload, FaSearch, FaUndo } from 'react-icons/fa';
-import { getFromStorage, saveToStorage, STORAGE_KEYS, exportToCSV } from '../utils/storage';
+import { getFromStorage, saveToStorage, STORAGE_KEYS, exportToCSV, logAudit } from '../utils/storage';
 import { useLanguage } from '../context/LanguageContext';
 
 const VILLAGES = [
@@ -97,6 +97,7 @@ const MaternalRegistration = ({ globalSearch = '' }) => {
 
     setBeneficiaries(updated);
     saveToStorage(STORAGE_KEYS.BENEFICIARIES, updated);
+    logAudit(editingId !== null ? 'Updated beneficiary' : 'Registered beneficiary', formData.beneficiaryId);
     setShowForm(false);
     setEditingId(null);
     setFormData(emptyForm(updated.length + 1));
@@ -115,6 +116,7 @@ const MaternalRegistration = ({ globalSearch = '' }) => {
     const updated = beneficiaries.filter((b) => b.id !== id);
     setBeneficiaries(updated);
     saveToStorage(STORAGE_KEYS.BENEFICIARIES, updated);
+    logAudit('Deleted beneficiary', String(id));
     showToastMsg('Record deleted', 'warning');
   };
 
