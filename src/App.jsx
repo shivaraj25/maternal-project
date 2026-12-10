@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { initializeSampleData } from './data/sampleData';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
+import Footer from './components/Footer';
 import LandingPage from './components/LandingPage';
 import Home from './components/Home';
 import Dashboard from './components/Dashboard';
@@ -73,6 +74,7 @@ function App() {
                   <Route path="/operations" element={<Operations />} />
                 </Routes>
               </div>
+              <Footer />
             </main>
           </div>
         )}

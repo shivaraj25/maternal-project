@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   FaArrowDown,
   FaArrowRight,
+  FaArrowUp,
   FaChartBar,
   FaChevronLeft,
   FaChevronRight,
@@ -15,6 +16,7 @@ import {
   FaHouseUser,
   FaMapMarkedAlt,
   FaMoon,
+  FaPhoneAlt,
   FaRedo,
   FaRoute,
   FaShieldAlt,
@@ -29,6 +31,7 @@ import { getFromStorage, STORAGE_KEYS } from '../utils/storage';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import MaternalJourney3D from './MaternalJourney3D';
+import ModuleRibbonCard from './ModuleRibbonCard';
 import './LandingPage.css';
 
 const STAGE_SCROLL_TARGETS = [0.02, 0.21, 0.35, 0.5, 0.64, 0.78, 0.94];
@@ -776,47 +779,25 @@ const LandingPage = () => {
         </section>
 
         {/* System Modules Grid */}
-        <section id="modules" className="pb-5">
+        <section id="modules" className="modules-emerald-tangerine-section py-5">
           <div className="container">
             <div className="text-center mx-auto mb-5" style={{ maxWidth: '720px' }}>
-              <h2 className="fw-bold mb-2">{t('homeModulesTitle')}</h2>
+              <h2 className="fw-bold mb-2 modules-mix-title">{t('homeModulesTitle')}</h2>
               <p className="text-muted mb-0">{t('landingModulesSubtitle')}</p>
             </div>
 
             <div className="row g-4">
-              {modules.map((mod) => (
+              {modules.map((mod, idx) => (
                 <div key={mod.path} className="col-md-6 col-lg-4">
-                  <div
-                    className="glass-card landing-module-card d-flex flex-column justify-content-between"
+                  <ModuleRibbonCard
+                    index={idx}
+                    title={mod.title}
+                    desc={mod.desc}
+                    icon={mod.icon}
+                    openLabel={t('openModule')}
                     onClick={() => navigate(mod.path)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        navigate(mod.path);
-                      }
-                    }}
-                  >
-                    <div>
-                      <div className="d-flex align-items-center gap-3 mb-3">
-                        <div
-                          className={`landing-icon-box mb-0 ${mod.color}`}
-                          style={{ width: '44px', height: '44px', fontSize: '1.15rem' }}
-                        >
-                          {mod.icon}
-                        </div>
-                        <h6 className="fw-bold mb-0">{mod.title}</h6>
-                      </div>
-                      <p className="text-muted small mb-3" style={{ lineHeight: 1.55 }}>
-                        {mod.desc}
-                      </p>
-                    </div>
-                    <div className="text-primary small fw-semibold d-inline-flex align-items-center gap-1">
-                      <span>{t('openModule')}</span>
-                      <FaArrowRight size={11} />
-                    </div>
-                  </div>
+                    reducedMotion={reducedMotion}
+                  />
                 </div>
               ))}
             </div>
@@ -824,10 +805,146 @@ const LandingPage = () => {
         </section>
       </main>
 
-      <footer className="landing-footer">
-        <div className="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 text-center text-md-start">
-          <small className="text-muted">{t('landingFooterNote')}</small>
-          <small className="text-muted">{t('sampleDataNotice')}</small>
+      <footer className="landing-footer landing-big-footer">
+        <div className="container">
+          {/* Top Pre-Footer Action Banner */}
+          <div className="big-footer-cta p-4 p-lg-5 mb-5 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+            <div>
+              <span className="badge rounded-pill px-3 py-2 mb-2 bg-white bg-opacity-25 text-white d-inline-flex align-items-center gap-2">
+                <FaHeart /> {t('tribeHeroBadge')}
+              </span>
+              <h3 className="fw-bold text-white mb-1">{t('landingCtaTitle')}</h3>
+              <p className="text-white text-opacity-75 mb-0" style={{ maxWidth: '600px' }}>
+                {t('landingCtaDesc')}
+              </p>
+            </div>
+            <div className="d-flex flex-wrap gap-2 flex-shrink-0">
+              <button
+                type="button"
+                className="btn btn-light rounded-pill px-4 py-2 fw-semibold text-success d-inline-flex align-items-center gap-2 shadow"
+                onClick={() => navigate('/dashboard')}
+              >
+                <span>{t('enterDashboard')}</span>
+                <FaArrowRight size={12} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2"
+                onClick={() => navigate('/registration')}
+              >
+                <FaUserPlus size={12} />
+                <span>{t('newRegistration')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 4-Column Big Footer Grid */}
+          <div className="row g-4 pb-4">
+            {/* Col 1: Brand, Mission & Live Counts */}
+            <div className="col-lg-4">
+              <div className="d-flex align-items-center gap-2 mb-3">
+                <div className="tribe-brand-icon shadow-sm">
+                  <FaHospital size={18} />
+                </div>
+                <div className="lh-1">
+                  <div className="fw-bold fs-6">{t('tribeBrandTitle')}</div>
+                  <small className="text-muted">{t('systemSubtitle')}</small>
+                </div>
+              </div>
+              <p className="text-muted small mb-3" style={{ lineHeight: 1.65 }}>
+                {t('homeHeroDesc')}
+              </p>
+              <div className="d-flex flex-wrap gap-2">
+                <span className="big-footer-stat-pill">
+                  <FaUsers className="text-success" /> {beneficiaries.length} {t('homeMothersLabel')}
+                </span>
+                <span className="big-footer-stat-pill">
+                  <FaHouseUser className="text-warning" /> {bwhs.length} {t('homeBwhLabel')}
+                </span>
+                <span className="big-footer-stat-pill">
+                  <FaTint className="text-danger" /> {bloodSummary.totalUnits} Blood Units
+                </span>
+              </div>
+            </div>
+
+            {/* Col 2: Care Journey Steps */}
+            <div className="col-6 col-lg-2">
+              <h6 className="fw-bold mb-3 big-footer-heading">{t('tribeNavJourney')}</h6>
+              <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
+                {stages.map((st) => (
+                  <li key={st.id}>
+                    <button
+                      type="button"
+                      className="big-footer-link-btn"
+                      onClick={() => jumpToStage(st.id)}
+                    >
+                      {st.navLabel} · {st.id === 0 ? t('home') : st.title.replace(/^\d+\.\s*/, '')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Col 3: Portal Modules */}
+            <div className="col-6 col-lg-3">
+              <h6 className="fw-bold mb-3 big-footer-heading">{t('homeModulesTitle')}</h6>
+              <div className="row g-2">
+                {modules.map((mod) => (
+                  <div key={mod.path} className="col-12 col-sm-6">
+                    <button
+                      type="button"
+                      className="big-footer-link-btn"
+                      onClick={() => navigate(mod.path)}
+                    >
+                      {mod.title}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Col 4: Emergency & District Coverage */}
+            <div className="col-lg-3">
+              <h6 className="fw-bold mb-3 big-footer-heading">ASR District Support</h6>
+              <div className="big-footer-support-box p-3 mb-3">
+                <div className="d-flex align-items-center gap-2 fw-bold text-danger small mb-1">
+                  <FaPhoneAlt size={12} />
+                  <span>108 / 104 Maternal Helpline</span>
+                </div>
+                <p className="text-muted mb-2" style={{ fontSize: '0.78rem', lineHeight: 1.5 }}>
+                  24/7 emergency ambulance dispatch, Birth Waiting Home coordination & blood bank cross-matching.
+                </p>
+                <div className="text-muted" style={{ fontSize: '0.74rem' }}>
+                  <strong>Mandals:</strong> Paderu · Araku · Chintapalli · Rampachodavaram · Chintoor
+                </div>
+              </div>
+
+              <div className="d-flex align-items-center justify-content-between gap-2">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary rounded-pill px-3 d-inline-flex align-items-center gap-1"
+                  onClick={() => setLanguage(language === 'en' ? 'te' : 'en')}
+                >
+                  <FaGlobe size={12} />
+                  <span>{language === 'en' ? 'తెలుగు (TE)' : 'English (EN)'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-success rounded-pill px-3 d-inline-flex align-items-center gap-1"
+                  onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
+                >
+                  <FaArrowUp size={11} />
+                  <span>Top</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Legal & Research Bar */}
+          <div className="big-footer-bottom pt-4 mt-2 d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 text-center text-md-start">
+            <small className="text-muted">{t('landingFooterNote')}</small>
+            <small className="text-muted">{t('sampleDataNotice')}</small>
+          </div>
         </div>
       </footer>
     </div>
