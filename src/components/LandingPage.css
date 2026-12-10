@@ -103,7 +103,7 @@
 /* Scroll-Driven 3D Stage */
 .journey-scroll-track {
   position: relative;
-  height: 520vh;
+  height: 680vh;
   width: 100%;
 }
 
@@ -164,6 +164,26 @@
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.24) 0%, transparent 25%, transparent 62%, rgba(15, 23, 42, 0.55) 100%),
     radial-gradient(circle at 20% 80%, rgba(15, 23, 42, 0.42) 0%, transparent 52%);
+}
+
+.bloodbank-live-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bloodbank-unit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
 }
 
 .real-scene-atmosphere.stage-4 {
@@ -647,7 +667,7 @@
 /* Mobile Responsive Adjustments */
 @media (max-width: 767.98px) {
   .journey-scroll-track {
-    height: 440vh;
+    height: 560vh;
   }
 
   .journey-top-actions {

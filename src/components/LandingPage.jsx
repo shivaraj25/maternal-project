@@ -31,14 +31,16 @@ import { useTheme } from '../context/ThemeContext';
 import MaternalJourney3D from './MaternalJourney3D';
 import './LandingPage.css';
 
-const STAGE_SCROLL_TARGETS = [0.02, 0.27, 0.5, 0.72, 0.96];
+const STAGE_SCROLL_TARGETS = [0.02, 0.21, 0.35, 0.5, 0.64, 0.78, 0.94];
 
 const getStageFromProgress = (p) => {
-  if (p < 0.16) return 0;
-  if (p < 0.38) return 1;
-  if (p < 0.62) return 2;
-  if (p < 0.82) return 3;
-  return 4;
+  if (p < 0.14) return 0;
+  if (p < 0.28) return 1;
+  if (p < 0.43) return 2;
+  if (p < 0.57) return 3;
+  if (p < 0.71) return 4;
+  if (p < 0.85) return 5;
+  return 6;
 };
 
 const LandingPage = () => {
@@ -61,6 +63,28 @@ const LandingPage = () => {
   const beneficiaries = getFromStorage(STORAGE_KEYS.BENEFICIARIES) || [];
   const bwhs = getFromStorage(STORAGE_KEYS.BWH) || [];
   const surveys = getFromStorage(STORAGE_KEYS.SURVEYS) || [];
+  const bloodBanks = getFromStorage(STORAGE_KEYS.BLOOD_BANK) || [];
+
+  const bloodSummary = useMemo(() => {
+    const groups = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
+    const totals = {};
+    let totalUnits = 0;
+    groups.forEach((g) => {
+      totals[g] = 0;
+    });
+    bloodBanks.forEach((bank) => {
+      groups.forEach((g) => {
+        const val = Number((bank.stock && bank.stock[g]) || 0);
+        totals[g] += val;
+        totalUnits += val;
+      });
+    });
+    return {
+      totalUnits,
+      banksCount: bloodBanks.length,
+      topGroups: ['O+', 'A+', 'B+', 'AB+'].map((g) => ({ group: g, units: totals[g] }))
+    };
+  }, [bloodBanks]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
@@ -177,7 +201,28 @@ const LandingPage = () => {
         copy: t('landingStep4Desc'),
         icon: <FaHandsHelping />,
         badgeBg: '#FEF3C7',
-        badgeColor: '#D97706',
+        badgeColor: '#D97706'
+      },
+      {
+        id: 5,
+        navLabel: '05',
+        tag: t('tribeStep5Tag'),
+        title: t('landingStep5Title'),
+        copy: t('landingStep5Desc'),
+        icon: <FaTint />,
+        badgeBg: '#FEE2E2',
+        badgeColor: '#DC2626',
+        isBloodBank: true
+      },
+      {
+        id: 6,
+        navLabel: '06',
+        tag: t('tribeStep6Tag'),
+        title: t('landingStep6Title'),
+        copy: t('landingStep6Desc'),
+        icon: <FaHospital />,
+        badgeBg: '#E0F2FE',
+        badgeColor: '#0284C7',
         isFinal: true
       }
     ],
@@ -275,9 +320,45 @@ const LandingPage = () => {
         shortLabel: 'Safe Arrival & Follow-up',
         stat: '42-Day Continuity',
         detail: 'Seamless handover and postnatal visits safeguard mother and newborn.'
+      },
+      {
+        id: 'bloodbank-storage',
+        stage: 5,
+        screenPos: { left: '43%', top: '56%' },
+        color: '#DC2626',
+        shortLabel: 'O+ & B+ Red Blood Cells',
+        stat: `${bloodSummary.totalUnits} Units Ready`,
+        detail: `Monitored across ${bloodSummary.banksCount} ASR district blood banks for zero-delay care.`
+      },
+      {
+        id: 'bloodbank-drop',
+        stage: 5,
+        screenPos: { left: '84%', top: '48%' },
+        color: '#EF4444',
+        shortLabel: 'Cold-Chain Blood Vault',
+        stat: '24/7 Rapid Dispatch',
+        detail: 'Immediate blood group matching protects mothers with severe anemia or hemorrhage.'
+      },
+      {
+        id: 'ward-mother-baby',
+        stage: 6,
+        screenPos: { left: '61%', top: '42%' },
+        color: '#0284C7',
+        shortLabel: 'Mother & Newborn Care',
+        stat: 'Postnatal Ward',
+        detail: 'Warm skin-to-skin bonding, breastfeeding support, and pediatric checkups.'
+      },
+      {
+        id: 'ward-hygiene',
+        stage: 6,
+        screenPos: { left: '25%', top: '55%' },
+        color: '#14B8A6',
+        shortLabel: 'Clean Maternity Ward',
+        stat: '24/7 Nursing Support',
+        detail: 'Clean sunlit recovery beds with continuous vitals monitoring.'
       }
     ],
-    [bwhs.length]
+    [bwhs.length, bloodSummary.totalUnits, bloodSummary.banksCount]
   );
 
   const currentStage = stages[activeStage];
@@ -555,6 +636,27 @@ const LandingPage = () => {
                   <h2 className="journey-card-title mb-2">{currentStage.title}</h2>
                   <p className="journey-card-copy mb-0">{currentStage.copy}</p>
 
+                  {currentStage.isBloodBank && (
+                    <div className="mt-3">
+                      <div className="bloodbank-live-grid mb-2">
+                        {bloodSummary.topGroups.map((item) => (
+                          <div key={item.group} className="bloodbank-unit-pill">
+                            <span className="fw-bold text-danger">{item.group}</span>
+                            <span>{item.units}u</span>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-danger rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+                        onClick={() => navigate('/blood-bank')}
+                      >
+                        <FaTint size={11} />
+                        <span>{t('bloodBank')}</span>
+                      </button>
+                    </div>
+                  )}
+
                   {currentStage.isFinal && (
                     <div className="d-flex flex-wrap gap-2 mt-3 pt-1">
                       <button
@@ -567,7 +669,7 @@ const LandingPage = () => {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-outline-primary rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2"
+                        className="btn btn-outline-light rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2"
                         onClick={() => navigate('/registration')}
                       >
                         <FaUserPlus size={12} />
@@ -575,7 +677,7 @@ const LandingPage = () => {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-link text-decoration-none btn-sm d-inline-flex align-items-center gap-1"
+                        className="btn btn-link text-white text-decoration-none btn-sm d-inline-flex align-items-center gap-1"
                         onClick={() => jumpToStage(0)}
                       >
                         <FaRedo size={11} />

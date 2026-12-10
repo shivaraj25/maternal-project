@@ -11,51 +11,67 @@ function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
-const STAGE_SCENES = [
+const PHOTO_SCENES = [
   {
     id: 0,
     src: '/images/stage-0-home.jpg',
     alt: 'Expectant tribal mother standing near the doorway of her rural home in misty Eastern Ghats hills',
-    range: [0.0, 0.16],
+    range: [0.0, 0.14],
     panStart: [-1.5, 0.8, 1.04],
-    panEnd: [1.2, -0.5, 1.13]
+    panEnd: [1.0, -0.4, 1.11]
   },
   {
     id: 1,
     src: '/images/stage-1-registration.jpg',
     alt: 'ASHA health worker holding a digital tablet while registering an expectant mother in the village courtyard',
-    range: [0.16, 0.38],
-    panStart: [1.5, 0.6, 1.06],
-    panEnd: [-1.2, -0.4, 1.15]
+    range: [0.14, 0.28],
+    panStart: [1.4, 0.5, 1.05],
+    panEnd: [-1.0, -0.4, 1.12]
   },
   {
     id: 2,
     src: '/images/stage-2-ambulance.jpg',
     alt: 'Real 108 emergency ambulance driving smoothly along a winding Eastern Ghats hill road',
-    range: [0.38, 0.62],
-    panStart: [-2.2, 0.5, 1.05],
-    panEnd: [2.0, -0.5, 1.16]
+    range: [0.28, 0.43],
+    panStart: [-2.0, 0.4, 1.04],
+    panEnd: [1.8, -0.4, 1.13]
   },
   {
     id: 3,
     src: '/images/stage-3-bwh.jpg',
     alt: 'Birth Waiting Home cottage with clean drinking water station and nurse welcoming expectant mother',
-    range: [0.62, 0.82],
-    panStart: [1.8, 0.5, 1.05],
-    panEnd: [-1.4, -0.6, 1.14]
+    range: [0.43, 0.57],
+    panStart: [1.6, 0.4, 1.04],
+    panEnd: [-1.2, -0.5, 1.12]
   },
   {
     id: 4,
     src: '/images/stage-4-hospital.jpg',
     alt: 'Modern Community Health Center hospital bathed in golden sunrise light with ambulance at entrance',
-    range: [0.82, 1.0],
-    panStart: [-1.6, 0.6, 1.05],
-    panEnd: [1.0, -0.5, 1.14]
+    range: [0.57, 0.71],
+    panStart: [-1.4, 0.5, 1.04],
+    panEnd: [1.0, -0.4, 1.12]
+  },
+  {
+    id: 5,
+    src: '/images/stage-6-bloodbank.jpg',
+    alt: 'Chilled O+ and B+ red blood cell bags in a hospital blood bank storage tray beside a medical refrigerator',
+    range: [0.71, 0.85],
+    panStart: [-1.4, 0.5, 1.04],
+    panEnd: [1.0, -0.4, 1.12]
+  },
+  {
+    id: 6,
+    src: '/images/mother-baby-real.jpg',
+    alt: 'Inside the sunlit hospital maternity ward where a smiling mother holds her swaddled newborn baby',
+    range: [0.85, 1.0],
+    panStart: [1.2, 0.4, 1.04],
+    panEnd: [-1.1, -0.4, 1.12]
   }
 ];
 
 /**
- * Subtle Three.js WebGL atmospheric particle layer (early morning mist -> golden-hour sunrise motes)
+ * Subtle Three.js WebGL atmospheric particle layer
  */
 const AtmosphericMotes = ({ progressRef, reducedMotion }) => {
   const pointsRef = useRef();
@@ -77,7 +93,6 @@ const AtmosphericMotes = ({ progressRef, reducedMotion }) => {
       s[i] = rand() * Math.PI * 2;
     }
 
-    // Soft circular bokeh sprite so Three.js Points never render as hard squares
     const c = document.createElement('canvas');
     c.width = 64;
     c.height = 64;
@@ -95,14 +110,19 @@ const AtmosphericMotes = ({ progressRef, reducedMotion }) => {
 
   const morningColor = useMemo(() => new THREE.Color('#DBEAFE'), []);
   const goldenColor = useMemo(() => new THREE.Color('#FDE68A'), []);
+  const clinicalColor = useMemo(() => new THREE.Color('#FCA5A5'), []);
 
   useFrame(({ clock }, delta) => {
     if (!pointsRef.current || !matRef.current) return;
     const p = progressRef.current || 0;
     const t = clock.getElapsedTime();
 
-    matRef.current.color.copy(morningColor).lerp(goldenColor, smoothstep(0.55, 0.95, p));
-    matRef.current.opacity = lerp(0.32, 0.65, smoothstep(0.65, 1.0, p));
+    if (p < 0.8) {
+      matRef.current.color.copy(morningColor).lerp(goldenColor, smoothstep(0.5, 0.78, p));
+    } else {
+      matRef.current.color.copy(goldenColor).lerp(clinicalColor, smoothstep(0.8, 0.94, p));
+    }
+    matRef.current.opacity = lerp(0.32, 0.52, smoothstep(0.55, 0.95, p));
 
     if (!reducedMotion) {
       const attr = pointsRef.current.geometry.attributes.position;
@@ -166,7 +186,7 @@ const MaternalJourney3D = ({
     }
   }, []);
 
-  // 60fps damped 3D perspective camera dolly + crossfade + pointer parallax
+  // 60fps damped scroll crossfade + 3D perspective + pointer parallax
   useEffect(() => {
     let rafId = null;
     let last = performance.now();
@@ -176,7 +196,7 @@ const MaternalJourney3D = ({
       last = now;
 
       const targetP = progressRef.current || 0;
-      const damp = reducedMotion ? 1 : 1 - Math.exp(-7.5 * dt);
+      const damp = reducedMotion ? 1 : 1 - Math.exp(-7.0 * dt);
       dampedRef.current.p += (targetP - dampedRef.current.p) * damp;
       dampedRef.current.mx += (pointerRef.current.x - dampedRef.current.mx) * damp;
       dampedRef.current.my += (pointerRef.current.y - dampedRef.current.my) * damp;
@@ -186,20 +206,20 @@ const MaternalJourney3D = ({
       const my = reducedMotion ? 0 : dampedRef.current.my;
 
       if (stageTiltRef.current) {
-        stageTiltRef.current.style.transform = `perspective(1200px) rotateY(${mx * 2.2}deg) rotateX(${-my * 1.6}deg)`;
+        stageTiltRef.current.style.transform = `perspective(1200px) rotateY(${mx * 2.0}deg) rotateX(${-my * 1.4}deg)`;
       }
 
-      STAGE_SCENES.forEach((scene, idx) => {
+      PHOTO_SCENES.forEach((scene, idx) => {
         const el = layerRefs.current[idx];
         if (!el) return;
 
         const [start, end] = scene.range;
-        const fadeWidth = 0.06;
+        const fadeWidth = 0.045;
 
         let opacity = 0;
         if (idx === 0) {
           opacity = 1 - smoothstep(end - fadeWidth, end + fadeWidth, p);
-        } else if (idx === STAGE_SCENES.length - 1) {
+        } else if (idx === PHOTO_SCENES.length - 1) {
           opacity = smoothstep(start - fadeWidth, start + fadeWidth, p);
         } else {
           const fadeIn = smoothstep(start - fadeWidth, start + fadeWidth, p);
@@ -207,9 +227,9 @@ const MaternalJourney3D = ({
           opacity = Math.min(fadeIn, fadeOut);
         }
 
-        const localT = smoothstep(Math.max(0, start - 0.05), Math.min(1, end + 0.05), p);
-        const tx = lerp(scene.panStart[0], scene.panEnd[0], localT) - mx * 1.35;
-        const ty = lerp(scene.panStart[1], scene.panEnd[1], localT) + my * 1.0;
+        const localT = smoothstep(Math.max(0, start - 0.04), Math.min(1, end + 0.04), p);
+        const tx = lerp(scene.panStart[0], scene.panEnd[0], localT) - mx * 1.25;
+        const ty = lerp(scene.panStart[1], scene.panEnd[1], localT) + my * 0.9;
         const sc = lerp(scene.panStart[2], scene.panEnd[2], localT);
 
         el.style.opacity = opacity.toFixed(4);
@@ -249,9 +269,9 @@ const MaternalJourney3D = ({
         </div>
       )}
 
-      {/* 3D Depth-Parallax Real Photo Stage */}
+      {/* 3D Depth-Parallax Real Photo Stage (All 7 Stages) */}
       <div ref={stageTiltRef} className="real-3d-stage-plane">
-        {STAGE_SCENES.map((scene, idx) => (
+        {PHOTO_SCENES.map((scene, idx) => (
           <div
             key={scene.id}
             ref={(el) => {
