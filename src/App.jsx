@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { initializeSampleData } from './data/sampleData';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
+import LandingPage from './components/LandingPage';
 import Home from './components/Home';
 import Dashboard from './components/Dashboard';
 import MaternalRegistration from './components/MaternalRegistration';
@@ -21,6 +22,8 @@ import Operations from './components/Operations';
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 992);
   const [globalSearch, setGlobalSearch] = useState('');
+  const location = useLocation();
+  const isLandingPage = location.pathname === '/';
 
   useEffect(() => {
     initializeSampleData();
@@ -36,37 +39,43 @@ function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <div className="app-container">
-          <Navbar
-            sidebarOpen={sidebarOpen}
-            toggleSidebar={toggleSidebar}
-            globalSearch={globalSearch}
-            setGlobalSearch={setGlobalSearch}
-          />
-          <Sidebar isOpen={sidebarOpen} onClose={closeSidebarOnMobile} />
-          <div
-            className={`sidebar-backdrop ${sidebarOpen ? 'show' : ''}`}
-            onClick={() => setSidebarOpen(false)}
-          />
-          <main className={`main-content ${sidebarOpen ? '' : 'sidebar-closed'}`}>
-            <div className="content-wrapper">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/registration" element={<MaternalRegistration globalSearch={globalSearch} />} />
-                <Route path="/beneficiaries" element={<BeneficiaryDetails globalSearch={globalSearch} />} />
-                <Route path="/tracking" element={<RelocationTracking />} />
-                <Route path="/bwh" element={<BirthWaitingHome />} />
-                <Route path="/survey" element={<FieldSurvey />} />
-                <Route path="/analytics" element={<Analytics />} />
-                <Route path="/map" element={<DistrictMap />} />
-                <Route path="/blood-bank" element={<BloodBank />} />
-                <Route path="/reports" element={<Reports />} />
-                <Route path="/operations" element={<Operations />} />
-              </Routes>
-            </div>
-          </main>
-        </div>
+        {isLandingPage ? (
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+          </Routes>
+        ) : (
+          <div className="app-container">
+            <Navbar
+              sidebarOpen={sidebarOpen}
+              toggleSidebar={toggleSidebar}
+              globalSearch={globalSearch}
+              setGlobalSearch={setGlobalSearch}
+            />
+            <Sidebar isOpen={sidebarOpen} onClose={closeSidebarOnMobile} />
+            <div
+              className={`sidebar-backdrop ${sidebarOpen ? 'show' : ''}`}
+              onClick={() => setSidebarOpen(false)}
+            />
+            <main className={`main-content ${sidebarOpen ? '' : 'sidebar-closed'}`}>
+              <div className="content-wrapper">
+                <Routes>
+                  <Route path="/home" element={<Home />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/registration" element={<MaternalRegistration globalSearch={globalSearch} />} />
+                  <Route path="/beneficiaries" element={<BeneficiaryDetails globalSearch={globalSearch} />} />
+                  <Route path="/tracking" element={<RelocationTracking />} />
+                  <Route path="/bwh" element={<BirthWaitingHome />} />
+                  <Route path="/survey" element={<FieldSurvey />} />
+                  <Route path="/analytics" element={<Analytics />} />
+                  <Route path="/map" element={<DistrictMap />} />
+                  <Route path="/blood-bank" element={<BloodBank />} />
+                  <Route path="/reports" element={<Reports />} />
+                  <Route path="/operations" element={<Operations />} />
+                </Routes>
+              </div>
+            </main>
+          </div>
+        )}
       </LanguageProvider>
     </ThemeProvider>
   );

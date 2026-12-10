@@ -1,0 +1,700 @@
+.landing-page {
+  min-height: 100vh;
+  position: relative;
+  /* clip preserves position: sticky inside .journey-scroll-track */
+  overflow-x: clip;
+}
+
+/* Fixed Warm Glass Header */
+.landing-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1040;
+  background: rgba(15, 23, 42, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.dark-mode .landing-header {
+  background: rgba(15, 23, 42, 0.42);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.tribe-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #C86D51, #0D9488);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tribe-brand-name {
+  color: #FFFFFF;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.tribe-brand-sub {
+  font-size: 0.7rem;
+  color: rgba(248, 250, 252, 0.85);
+}
+
+.dark-mode .tribe-brand-name {
+  color: #F8FAFC;
+}
+
+.dark-mode .tribe-brand-sub {
+  color: #CBD5E1;
+}
+
+.landing-nav-link {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: color 0.2s ease;
+}
+
+.landing-nav-link:hover {
+  color: #5EEAD4;
+}
+
+.dark-mode .landing-nav-link {
+  color: #E2E8F0;
+}
+
+.tribe-header-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #FFFFFF;
+  backdrop-filter: blur(8px);
+}
+
+.dark-mode .tribe-header-btn {
+  background: rgba(15, 23, 42, 0.45);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #F8FAFC;
+}
+
+.journey-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.journey-progress-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #C86D51 0%, #2563EB 25%, #0D9488 50%, #15803D 75%, #D97706 100%);
+  will-change: transform;
+}
+
+/* Scroll-Driven 3D Stage */
+.journey-scroll-track {
+  position: relative;
+  height: 520vh;
+  width: 100%;
+}
+
+.journey-sticky-viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: #D5E6F5;
+}
+
+.dark-mode .journey-sticky-viewport {
+  background: #14213D;
+}
+
+.journey-3d-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.real-3d-stage-plane {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.real-scene-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
+.real-scene-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.real-scene-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.8s ease;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.24) 0%, transparent 25%, transparent 62%, rgba(15, 23, 42, 0.55) 100%),
+    radial-gradient(circle at 20% 80%, rgba(15, 23, 42, 0.42) 0%, transparent 52%);
+}
+
+.real-scene-atmosphere.stage-4 {
+  background:
+    linear-gradient(180deg, rgba(251, 191, 36, 0.14) 0%, transparent 32%, transparent 60%, rgba(15, 23, 42, 0.48) 100%),
+    radial-gradient(circle at 82% 20%, rgba(253, 230, 138, 0.28) 0%, transparent 48%);
+}
+
+.real-webgl-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.real-hotspots-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.real-hotspot-btn {
+  position: absolute;
+  left: var(--hs-left);
+  top: var(--hs-top);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.72rem 0.34rem 0.44rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(15, 23, 42, 0.28);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.real-hotspot-btn:hover,
+.real-hotspot-btn.selected {
+  transform: translate(-50%, -50%) scale(1.07);
+  background: rgba(15, 23, 42, 0.52);
+  border-color: #F59E0B;
+}
+
+.real-hotspot-core {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.real-hotspot-pulse {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid;
+  transform: translate(-50%, -50%);
+  animation: hotspotPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes hotspotPing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.65);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+.journey-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #FBF6EE;
+  color: #334155;
+}
+
+.journey-fallback-bg,
+.journey-fallback-img,
+.journey-fallback-scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.journey-fallback-img {
+  background-size: cover;
+  background-position: center;
+}
+
+.journey-fallback-scrim {
+  background: linear-gradient(180deg, rgba(251, 246, 238, 0.35), rgba(15, 23, 42, 0.55));
+}
+
+/* Top Actions inside 3D Viewport */
+.journey-top-actions {
+  position: absolute;
+  top: 76px;
+  right: 20px;
+  left: 20px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.journey-hint-pill,
+.journey-skip-btn {
+  pointer-events: auto;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dark-mode .journey-hint-pill,
+.dark-mode .journey-skip-btn {
+  color: #F8FAFC;
+  background: rgba(15, 23, 42, 0.36);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.journey-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  margin-left: auto;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.journey-skip-btn:hover {
+  transform: translateY(1px);
+  background: rgba(15, 23, 42, 0.48);
+}
+
+/* 3D Clickable Hotspot Pins & Waypoints */
+.hotspot-3d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.32);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+  backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.hotspot-3d-pill:hover,
+.hotspot-3d-pill.selected {
+  transform: scale(1.08);
+  background: rgba(15, 23, 42, 0.54);
+  border-color: #F59E0B;
+}
+
+.hotspot-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.waypoint-3d-badge {
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.34);
+  color: #99F6E4;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+}
+
+.hotspot-popover-card {
+  position: absolute;
+  right: 24px;
+  bottom: 2.2rem;
+  z-index: 15;
+  width: 280px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.34);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.hotspot-popover-card .text-muted {
+  color: rgba(241, 245, 249, 0.9) !important;
+}
+
+.dark-mode .hotspot-popover-card {
+  background: rgba(15, 23, 42, 0.42);
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.btn-close-sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Floating Story Step Cards */
+.journey-overlay-container {
+  position: relative;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 2.2rem;
+}
+
+.journey-step-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 470px;
+  padding: 1.35rem 1.5rem;
+  border-radius: 22px;
+  background: rgba(15, 23, 42, 0.28);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark-mode .journey-step-card {
+  background: rgba(15, 23, 42, 0.36);
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.journey-card-animate {
+  animation: journeyCardSlide 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes journeyCardSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.journey-step-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.journey-step-tag {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FDE68A !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.journey-card-title {
+  font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+  font-weight: 800;
+  line-height: 1.22;
+  color: #FFFFFF;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.journey-card-copy {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: rgba(248, 250, 252, 0.95);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .journey-card-copy {
+  color: #F1F5F9;
+}
+
+.journey-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(6px);
+}
+
+.dark-mode .journey-stat-chip {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.journey-arrow-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dark-mode .journey-arrow-btn {
+  background: rgba(15, 23, 42, 0.4);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #F8FAFC;
+}
+
+.journey-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.journey-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #A7F3D0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.journey-scroll-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(167, 243, 208, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.journey-scroll-icon.bouncing {
+  animation: cueBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes cueBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* Closing Section & Portal Modules */
+.tribe-closing-section {
+  background: linear-gradient(180deg, #FBF6EE 0%, #F0F9FF 55%, #F0FDFA 100%);
+}
+
+.tribe-closing-section .glass-card {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.dark-mode .tribe-closing-section {
+  background: linear-gradient(180deg, #0F172A 0%, #111827 100%);
+}
+
+.dark-mode .tribe-closing-section .glass-card {
+  background: rgba(15, 23, 42, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.tribe-metric-box {
+  padding: 0.85rem 0.75rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.dark-mode .tribe-metric-box {
+  background: rgba(30, 41, 59, 0.42);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.landing-hero-img-wrap {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+  border: 3px solid rgba(255, 255, 255, 0.8);
+}
+
+.landing-icon-box {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.landing-module-card {
+  cursor: pointer;
+  border-radius: 16px;
+  padding: 1.35rem;
+  height: 100%;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.landing-module-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-footer {
+  background: rgba(251, 246, 238, 0.95);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 1.75rem 0;
+}
+
+.dark-mode .landing-footer {
+  background: #0F172A;
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 767.98px) {
+  .journey-scroll-track {
+    height: 440vh;
+  }
+
+  .journey-top-actions {
+    top: 66px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .journey-skip-btn {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .journey-overlay-container {
+    padding-bottom: 1rem;
+    justify-content: center;
+  }
+
+  .journey-step-card {
+    padding: 1rem 1.15rem;
+    border-radius: 18px;
+  }
+
+  .hotspot-popover-card {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: auto;
+    top: 108px;
+  }
+
+  .real-hotspot-btn {
+    top: min(var(--hs-top), 54%);
+    padding: 0.28rem 0.58rem 0.28rem 0.36rem;
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-card-animate,
+  .journey-scroll-icon.bouncing,
+  .real-hotspot-pulse {
+    animation: none !important;
+  }
+
+  .landing-module-card,
+  .journey-skip-btn {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,735 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  FaArrowDown,
+  FaArrowRight,
+  FaChartBar,
+  FaChevronLeft,
+  FaChevronRight,
+  FaClipboardList,
+  FaFileAlt,
+  FaGlobe,
+  FaHandsHelping,
+  FaHeart,
+  FaHospital,
+  FaHouseUser,
+  FaMapMarkedAlt,
+  FaMoon,
+  FaRedo,
+  FaRoute,
+  FaShieldAlt,
+  FaSun,
+  FaTimes,
+  FaTint,
+  FaUserPlus,
+  FaUsers
+} from 'react-icons/fa';
+import { MdDashboard } from 'react-icons/md';
+import { getFromStorage, STORAGE_KEYS } from '../utils/storage';
+import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
+import MaternalJourney3D from './MaternalJourney3D';
+import './LandingPage.css';
+
+const STAGE_SCROLL_TARGETS = [0.02, 0.27, 0.5, 0.72, 0.96];
+
+const getStageFromProgress = (p) => {
+  if (p < 0.16) return 0;
+  if (p < 0.38) return 1;
+  if (p < 0.62) return 2;
+  if (p < 0.82) return 3;
+  return 4;
+};
+
+const LandingPage = () => {
+  const navigate = useNavigate();
+  const { language, setLanguage, t } = useLanguage();
+  const { darkMode, toggleDarkMode } = useTheme();
+
+  const trackRef = useRef(null);
+  const progressRef = useRef(0);
+  const progressBarRef = useRef(null);
+
+  const [activeStage, setActiveStage] = useState(0);
+  const [selectedHotspot, setSelectedHotspot] = useState(null);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  const beneficiaries = getFromStorage(STORAGE_KEYS.BENEFICIARIES) || [];
+  const bwhs = getFromStorage(STORAGE_KEYS.BWH) || [];
+  const surveys = getFromStorage(STORAGE_KEYS.SURVEYS) || [];
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(rect.height - window.innerHeight, 1);
+      const raw = -rect.top / scrollable;
+      const clamped = Math.max(0, Math.min(1, raw));
+
+      progressRef.current = clamped;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${clamped})`;
+      }
+
+      const nextStage = getStageFromProgress(clamped);
+      setActiveStage((prev) => {
+        if (prev !== nextStage) {
+          setSelectedHotspot(null);
+          return nextStage;
+        }
+        return prev;
+      });
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  const jumpToStage = (stageIndex) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const idx = Math.max(0, Math.min(STAGE_SCROLL_TARGETS.length - 1, stageIndex));
+    const rect = track.getBoundingClientRect();
+    const trackTop = window.scrollY + rect.top;
+    const scrollable = Math.max(rect.height - window.innerHeight, 1);
+    const targetY = trackTop + STAGE_SCROLL_TARGETS[idx] * scrollable;
+
+    setSelectedHotspot(null);
+    window.scrollTo({
+      top: targetY,
+      behavior: reducedMotion ? 'auto' : 'smooth'
+    });
+  };
+
+  const scrollToClosing = () => {
+    const el = document.getElementById('impact');
+    if (el) {
+      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  };
+
+  const stages = useMemo(
+    () => [
+      {
+        id: 0,
+        navLabel: t('tribeStep0Label'),
+        tag: t('tribeStep0Tag'),
+        title: t('tribeHeroTitle'),
+        copy: t('tribeHeroDesc'),
+        icon: <FaHeart />,
+        badgeBg: '#FEE2E2',
+        badgeColor: '#C86D51',
+        isHero: true
+      },
+      {
+        id: 1,
+        navLabel: t('tribeStep1Label'),
+        tag: t('tribeStep1Tag'),
+        title: t('landingStep1Title'),
+        copy: t('landingStep1Desc'),
+        icon: <FaUserPlus />,
+        badgeBg: '#DBEAFE',
+        badgeColor: '#2563EB'
+      },
+      {
+        id: 2,
+        navLabel: t('tribeStep2Label'),
+        tag: t('tribeStep2Tag'),
+        title: t('landingStep2Title'),
+        copy: t('landingStep2Desc'),
+        icon: <FaRoute />,
+        badgeBg: '#CCFBF1',
+        badgeColor: '#0D9488'
+      },
+      {
+        id: 3,
+        navLabel: t('tribeStep3Label'),
+        tag: t('tribeStep3Tag'),
+        title: t('landingStep3Title'),
+        copy: t('landingStep3Desc'),
+        icon: <FaHouseUser />,
+        badgeBg: '#DCFCE7',
+        badgeColor: '#15803D'
+      },
+      {
+        id: 4,
+        navLabel: t('tribeStep4Label'),
+        tag: t('tribeStep4Tag'),
+        title: t('landingStep4Title'),
+        copy: t('landingStep4Desc'),
+        icon: <FaHandsHelping />,
+        badgeBg: '#FEF3C7',
+        badgeColor: '#D97706',
+        isFinal: true
+      }
+    ],
+    [t]
+  );
+
+  const hotspots = useMemo(
+    () => [
+      {
+        id: 'rural-home',
+        stage: 0,
+        screenPos: { left: '72%', top: '36%' },
+        color: '#C86D51',
+        shortLabel: 'Rural Home',
+        stat: '18–35 km to Hospital',
+        detail: 'Tribal hamlets sit across hilly terrain where timely transit before labor is vital.'
+      },
+      {
+        id: 'expectant-mother',
+        stage: 0,
+        screenPos: { left: '50%', top: '44%' },
+        color: '#F59E0B',
+        shortLabel: 'Expectant Mother',
+        stat: 'Early Care Outreach',
+        detail: 'Identifying expectant mothers early connects families with local ASHA support.'
+      },
+      {
+        id: 'asha-tablet',
+        stage: 1,
+        screenPos: { left: '46%', top: '62%' },
+        color: '#2563EB',
+        shortLabel: 'ASHA Digital Tablet',
+        stat: 'ANC & Risk Log',
+        detail: 'Digital registration records EDD, ANC visits, distance, and high-risk flags.'
+      },
+      {
+        id: 'mother-outreach',
+        stage: 1,
+        screenPos: { left: '66%', top: '40%' },
+        color: '#3B82F6',
+        shortLabel: 'Risk & Distance Check',
+        stat: '>10 km Priority',
+        detail: 'Automated distance tracking schedules proactive relocation before due dates.'
+      },
+      {
+        id: 'transport-van',
+        stage: 2,
+        screenPos: { left: '54%', top: '52%' },
+        color: '#0D9488',
+        shortLabel: '108 Emergency Ambulance',
+        stat: 'Scheduled Pickup',
+        detail: 'Dedicated rural vehicles transport mothers safely before emergency onset.'
+      },
+      {
+        id: 'hill-road',
+        stage: 2,
+        screenPos: { left: '26%', top: '58%' },
+        color: '#14B8A6',
+        shortLabel: 'EDD Window Transit',
+        stat: '10–14 Days Prior',
+        detail: 'Coordinated dispatch assigns the closest Birth Waiting Home ahead of EDD.'
+      },
+      {
+        id: 'bwh-cottage',
+        stage: 3,
+        screenPos: { left: '43%', top: '56%' },
+        color: '#15803D',
+        shortLabel: 'BWH Care & Welcome',
+        stat: `${bwhs.length} Active Homes`,
+        detail: 'Safe shelter, 3 hot nutritious meals a day, and calm pre-delivery checkups.'
+      },
+      {
+        id: 'bwh-water-care',
+        stage: 3,
+        screenPos: { left: '78%', top: '58%' },
+        color: '#0EA5E9',
+        shortLabel: 'Clean Water & Hygiene',
+        stat: '24/7 Sanitation & ANC',
+        detail: 'Purified drinking water, sanitation access, and daily vitals monitoring.'
+      },
+      {
+        id: 'chc-hospital',
+        stage: 4,
+        screenPos: { left: '55%', top: '34%' },
+        color: '#D97706',
+        shortLabel: 'CHC / Area Hospital',
+        stat: 'Institutional Delivery',
+        detail: '24/7 skilled birth attendance, emergency obstetrics, and blood bank backup.'
+      },
+      {
+        id: 'hospital-ambulance',
+        stage: 4,
+        screenPos: { left: '72%', top: '62%' },
+        color: '#F59E0B',
+        shortLabel: 'Safe Arrival & Follow-up',
+        stat: '42-Day Continuity',
+        detail: 'Seamless handover and postnatal visits safeguard mother and newborn.'
+      }
+    ],
+    [bwhs.length]
+  );
+
+  const currentStage = stages[activeStage];
+
+  const modules = [
+    {
+      path: '/dashboard',
+      title: t('dashboard'),
+      desc: t('homeCardDashboardDesc'),
+      icon: <MdDashboard />,
+      color: 'text-primary bg-primary bg-opacity-10'
+    },
+    {
+      path: '/registration',
+      title: t('maternalRegistration'),
+      desc: t('homeCardRegDesc'),
+      icon: <FaUserPlus />,
+      color: 'text-info bg-info bg-opacity-10'
+    },
+    {
+      path: '/tracking',
+      title: t('relocationTracking'),
+      desc: t('homeCardTrackDesc'),
+      icon: <FaRoute />,
+      color: 'text-success bg-success bg-opacity-10'
+    },
+    {
+      path: '/bwh',
+      title: t('birthWaitingHome'),
+      desc: t('homeCardBwhDesc'),
+      icon: <FaHouseUser />,
+      color: 'text-warning bg-warning bg-opacity-10'
+    },
+    {
+      path: '/survey',
+      title: t('fieldSurvey'),
+      desc: t('homeCardSurveyDesc'),
+      icon: <FaClipboardList />,
+      color: 'text-primary bg-primary bg-opacity-10'
+    },
+    {
+      path: '/analytics',
+      title: t('researchAnalytics'),
+      desc: t('homeCardAnalyticsDesc'),
+      icon: <FaChartBar />,
+      color: 'text-info bg-info bg-opacity-10'
+    },
+    {
+      path: '/map',
+      title: t('districtMap'),
+      desc: t('homeCardMapDesc'),
+      icon: <FaMapMarkedAlt />,
+      color: 'text-success bg-success bg-opacity-10'
+    },
+    {
+      path: '/blood-bank',
+      title: t('bloodBank'),
+      desc: t('homeCardBloodBankDesc'),
+      icon: <FaTint />,
+      color: 'text-danger bg-danger bg-opacity-10'
+    },
+    {
+      path: '/reports',
+      title: t('reports'),
+      desc: t('homeCardReportsDesc'),
+      icon: <FaFileAlt />,
+      color: 'text-secondary bg-secondary bg-opacity-10'
+    }
+  ];
+
+  return (
+    <div className="landing-page">
+      {/* Fixed Warm Glass Header */}
+      <header className="landing-header py-2 py-md-3">
+        <div className="container d-flex align-items-center justify-content-between gap-2">
+          <div
+            className="d-flex align-items-center gap-2"
+            style={{ cursor: 'pointer' }}
+            onClick={() => jumpToStage(0)}
+          >
+            <div className="tribe-brand-icon shadow-sm">
+              <FaHospital size={18} />
+            </div>
+            <div className="lh-1">
+              <div className="fw-bold fs-6 tribe-brand-name">{t('tribeBrandTitle')}</div>
+              <small className="tribe-brand-sub">{t('tribeBrandSub')}</small>
+            </div>
+          </div>
+
+          <nav className="d-none d-lg-flex align-items-center gap-4">
+            <a href="#journey" className="landing-nav-link">
+              {t('tribeNavJourney')}
+            </a>
+            <a href="#impact" className="landing-nav-link">
+              {t('tribeNavImpact')}
+            </a>
+            <a href="#modules" className="landing-nav-link">
+              {t('tribeNavModules')}
+            </a>
+          </nav>
+
+          <div className="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-sm tribe-header-btn rounded-pill px-3 d-inline-flex align-items-center gap-1"
+              onClick={() => setLanguage(language === 'en' ? 'te' : 'en')}
+              title="Switch Language"
+            >
+              <FaGlobe />
+              <span className="fw-semibold">{language === 'en' ? 'తెలుగు' : 'EN'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-sm tribe-header-btn rounded-circle d-inline-flex align-items-center justify-content-center"
+              style={{ width: '34px', height: '34px' }}
+              onClick={toggleDarkMode}
+              aria-label="Toggle Dark Mode"
+              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {darkMode ? <FaSun className="text-warning" /> : <FaMoon />}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+              onClick={() => navigate('/dashboard')}
+            >
+              <span>{t('landingOpenPortal')}</span>
+              <FaArrowRight size={12} />
+            </button>
+          </div>
+        </div>
+
+        <div className="journey-progress-track">
+          <div ref={progressBarRef} className="journey-progress-fill" />
+        </div>
+      </header>
+
+      {/* Scroll-Driven 3D Diorama Journey */}
+      <section id="journey" ref={trackRef} className="journey-scroll-track" aria-label="3D Maternal Journey">
+        <div className="journey-sticky-viewport">
+          <MaternalJourney3D
+            progressRef={progressRef}
+            activeStage={activeStage}
+            selectedHotspot={selectedHotspot}
+            onSelectHotspot={setSelectedHotspot}
+            reducedMotion={reducedMotion}
+            hotspots={hotspots}
+            loadingText={t('tribeLoading')}
+          />
+
+          {/* Top Skip / Hotspot Hint */}
+          <div className="journey-top-actions">
+            <span className="journey-hint-pill d-none d-md-inline-flex">
+              {t('tribeHotspotHint')}
+            </span>
+            <button
+              type="button"
+              className="journey-skip-btn"
+              onClick={scrollToClosing}
+            >
+              <span>{t('tribeSkipPortal')}</span>
+              <FaArrowDown size={11} />
+            </button>
+          </div>
+
+          {/* Interactive Hotspot Inspector Card */}
+          {selectedHotspot && (
+            <div className="hotspot-popover-card animate-fade-in" role="dialog" aria-label={selectedHotspot.shortLabel}>
+              <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
+                <span
+                  className="badge rounded-pill px-2 py-1"
+                  style={{ backgroundColor: `${selectedHotspot.color}20`, color: selectedHotspot.color }}
+                >
+                  {selectedHotspot.stat}
+                </span>
+                <button
+                  type="button"
+                  className="btn-close-sm"
+                  onClick={() => setSelectedHotspot(null)}
+                  aria-label="Close hotspot details"
+                >
+                  <FaTimes size={11} />
+                </button>
+              </div>
+              <div className="fw-bold small mb-1">{selectedHotspot.shortLabel}</div>
+              <p className="mb-0 text-muted" style={{ fontSize: '0.8rem', lineHeight: 1.45 }}>
+                {selectedHotspot.detail}
+              </p>
+            </div>
+          )}
+
+          {/* Floating Stage Overlay Card */}
+          <div className="container journey-overlay-container">
+            <div
+              key={activeStage}
+              className={`journey-step-card ${reducedMotion ? '' : 'journey-card-animate'}`}
+              role="region"
+              aria-live="polite"
+            >
+              <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <div className="d-flex align-items-center gap-2">
+                  <span
+                    className="journey-step-badge"
+                    style={{
+                      backgroundColor: currentStage.badgeBg,
+                      color: currentStage.badgeColor
+                    }}
+                  >
+                    {currentStage.icon}
+                  </span>
+                  <span
+                    className="journey-step-tag"
+                    style={{ color: currentStage.badgeColor }}
+                  >
+                    {currentStage.tag}
+                  </span>
+                </div>
+
+                <div className="d-flex align-items-center gap-1">
+                  <button
+                    type="button"
+                    className="journey-arrow-btn"
+                    onClick={() => jumpToStage(activeStage - 1)}
+                    disabled={activeStage === 0}
+                    aria-label="Previous stage"
+                  >
+                    <FaChevronLeft size={11} />
+                  </button>
+                  <button
+                    type="button"
+                    className="journey-arrow-btn"
+                    onClick={() => jumpToStage(activeStage + 1)}
+                    disabled={activeStage === stages.length - 1}
+                    aria-label="Next stage"
+                  >
+                    <FaChevronRight size={11} />
+                  </button>
+                </div>
+              </div>
+
+              {currentStage.isHero ? (
+                <>
+                  <h1 className="journey-card-title mb-2">{currentStage.title}</h1>
+                  <p className="journey-card-copy mb-3">{currentStage.copy}</p>
+
+                  <div className="d-flex flex-wrap gap-2 mb-3">
+                    <span className="journey-stat-chip">
+                      <FaUsers className="text-primary" /> {beneficiaries.length} {t('homeMothersLabel')}
+                    </span>
+                    <span className="journey-stat-chip">
+                      <FaHouseUser className="text-success" /> {bwhs.length} {t('homeBwhLabel')}
+                    </span>
+                  </div>
+
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div className="journey-scroll-cue">
+                      <span className={`journey-scroll-icon ${reducedMotion ? '' : 'bouncing'}`}>
+                        <FaArrowDown size={10} />
+                      </span>
+                      <span>{t('tribeScrollCue')}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+                      onClick={() => jumpToStage(1)}
+                    >
+                      {t('landingStep1Title')}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="journey-card-title mb-2">{currentStage.title}</h2>
+                  <p className="journey-card-copy mb-0">{currentStage.copy}</p>
+
+                  {currentStage.isFinal && (
+                    <div className="d-flex flex-wrap gap-2 mt-3 pt-1">
+                      <button
+                        type="button"
+                        className="btn btn-primary rounded-pill px-4 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+                        onClick={() => navigate('/dashboard')}
+                      >
+                        <span>{t('tribeCtaLearn')}</span>
+                        <FaArrowRight size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-primary rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2"
+                        onClick={() => navigate('/registration')}
+                      >
+                        <FaUserPlus size={12} />
+                        <span>{t('tribeCtaRegister')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-link text-decoration-none btn-sm d-inline-flex align-items-center gap-1"
+                        onClick={() => jumpToStage(0)}
+                      >
+                        <FaRedo size={11} />
+                        <span>{t('tribeReplay')}</span>
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Closing Impact Metrics & Portal Modules */}
+      <main className="tribe-closing-section">
+        <section id="impact" className="py-5">
+          <div className="container">
+            <div className="glass-card p-4 p-lg-5 mb-5">
+              <div className="row align-items-center g-4">
+                <div className="col-lg-6">
+                  <span
+                    className="badge rounded-pill px-3 py-2 mb-3 d-inline-flex align-items-center gap-2"
+                    style={{ backgroundColor: '#FEF3C7', color: '#D97706' }}
+                  >
+                    <FaHeart /> {t('tribeHeroBadge')}
+                  </span>
+                  <h2 className="fw-bold mb-3">{t('tribeClosingTitle')}</h2>
+                  <p className="text-muted mb-4" style={{ lineHeight: 1.7 }}>
+                    {t('tribeClosingDesc')}
+                  </p>
+
+                  <div className="row g-3 mb-4">
+                    <div className="col-4">
+                      <div className="tribe-metric-box">
+                        <div className="fs-4 fw-bold text-primary">{beneficiaries.length}</div>
+                        <small className="text-muted">{t('homeMothersLabel')}</small>
+                      </div>
+                    </div>
+                    <div className="col-4">
+                      <div className="tribe-metric-box">
+                        <div className="fs-4 fw-bold text-success">{bwhs.length}</div>
+                        <small className="text-muted">{t('homeBwhLabel')}</small>
+                      </div>
+                    </div>
+                    <div className="col-4">
+                      <div className="tribe-metric-box">
+                        <div className="fs-4 fw-bold text-info">{surveys.length}</div>
+                        <small className="text-muted">{t('homeSurveysLabel')}</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="d-flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-lg rounded-pill px-4 d-inline-flex align-items-center gap-2 shadow"
+                      onClick={() => navigate('/dashboard')}
+                    >
+                      <span>{t('tribeCtaLearn')}</span>
+                      <FaArrowRight />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary btn-lg rounded-pill px-4 d-inline-flex align-items-center gap-2"
+                      onClick={() => navigate('/map')}
+                    >
+                      <FaMapMarkedAlt />
+                      <span>{t('tribeCtaSupport')}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="col-lg-6">
+                  <div className="position-relative">
+                    <div className="landing-hero-img-wrap" style={{ backgroundColor: '#fef3c7' }}>
+                      <img
+                        src="/images/mother-baby-real.jpg"
+                        alt="Mother gently holding and feeding her newborn baby at a Birth Waiting Home"
+                        className="img-fluid w-100 d-block"
+                        style={{ objectFit: 'cover', maxHeight: '390px' }}
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="glass-card px-3 py-2 position-absolute bottom-0 start-0 m-3 shadow">
+                      <div className="small fw-bold text-primary d-flex align-items-center gap-2">
+                        <FaShieldAlt className="text-success" />
+                        <span>{t('homeImageCaption')}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* System Modules Grid */}
+        <section id="modules" className="pb-5">
+          <div className="container">
+            <div className="text-center mx-auto mb-5" style={{ maxWidth: '720px' }}>
+              <h2 className="fw-bold mb-2">{t('homeModulesTitle')}</h2>
+              <p className="text-muted mb-0">{t('landingModulesSubtitle')}</p>
+            </div>
+
+            <div className="row g-4">
+              {modules.map((mod) => (
+                <div key={mod.path} className="col-md-6 col-lg-4">
+                  <div
+                    className="glass-card landing-module-card d-flex flex-column justify-content-between"
+                    onClick={() => navigate(mod.path)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        navigate(mod.path);
+                      }
+                    }}
+                  >
+                    <div>
+                      <div className="d-flex align-items-center gap-3 mb-3">
+                        <div
+                          className={`landing-icon-box mb-0 ${mod.color}`}
+                          style={{ width: '44px', height: '44px', fontSize: '1.15rem' }}
+                        >
+                          {mod.icon}
+                        </div>
+                        <h6 className="fw-bold mb-0">{mod.title}</h6>
+                      </div>
+                      <p className="text-muted small mb-3" style={{ lineHeight: 1.55 }}>
+                        {mod.desc}
+                      </p>
+                    </div>
+                    <div className="text-primary small fw-semibold d-inline-flex align-items-center gap-1">
+                      <span>{t('openModule')}</span>
+                      <FaArrowRight size={11} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="landing-footer">
+        <div className="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 text-center text-md-start">
+          <small className="text-muted">{t('landingFooterNote')}</small>
+          <small className="text-muted">{t('sampleDataNotice')}</small>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default LandingPage;
